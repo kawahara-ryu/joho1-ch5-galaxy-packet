@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ギャラクシーパケット防衛隊 〜ペンギン砲台の通信迎撃〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="gp-hud">
+        <div class="gp-stat"><span>SHIELD</span><strong id="hud-shield">3/3</strong></div>
+        <div class="gp-stat"><span>INTERCEPT</span><strong id="hud-score">0</strong></div>
+        <div class="gp-stat"><span>RANK</span><strong id="hud-rank">E</strong></div>
+        <div class="gp-tools">
+            <button type="button" class="gp-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="gp-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="screen-title" class="screen active">
+            <div class="gp-box">
+                <div class="gp-sub">情報I・第5章 // PACKET INTERCEPT &amp; FIREWALL DEFENSE</div>
+                <h1>ギャラクシーパケット防衛隊 〜ペンギン砲台の通信迎撃〜</h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="ギャラクシーパケット防衛隊 看板イラスト" class="hero-banner-img"></div>
+                <p class="gp-lead">漆黒の通信宇宙から編隊降下してくるパケットを識別！正常通信は通過させ、不正パケットだけを狙撃迎撃しよう。DNS名前解決＆FWルール表の照合も実戦体験！</p>
+                <div class="gp-mutter"><strong>チルペンギン砲手：</strong>「夜勤シフトなのに攻撃パケット編隊きたペン…早くFW表を覚えてコタツに潜りたいペン…」</div>
+                <div class="gp-actions">
+                    <button type="button" id="btn-start" class="gp-btn primary gp-pulse" onclick="startApp()">▶ 迎撃ミッション開始！</button>
+                    <button type="button" class="gp-btn" onclick="toraModal.open()">📘 虎の巻（図解）</button>
+                    <button type="button" class="gp-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="防衛ステージ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">1. 編隊パケット迎撃</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">2. DNS＆FWルール表</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">3. ポート＆脅威識別</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">4. 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: 星空編隊パケット迎撃 -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="gp-box">
+                    <div class="stage-head">
+                        <h2>🚀 S1：編隊パケット迎撃（攻撃＝迎撃 / 正常＝通過）</h2>
+                        <span class="st-badge" id="badge-s1">判定 0/4</span>
+                    </div>
+                    <canvas id="space-cv" width="560" height="190"></canvas>
+                    <div class="packet-card" id="s1-packet-info">読み込み中…</div>
+                    <div class="gp-actions" style="justify-content:center;">
+                        <button type="button" class="gp-btn allow-btn" onclick="judgePacket('allow')">🟢 通過させる（許可）</button>
+                        <button type="button" class="gp-btn fire-btn" onclick="judgePacket('block')">🔴 迎撃する（拒否）</button>
+                        <button type="button" class="gp-btn" onclick="resetWave()">↻ 再出撃</button>
+                    </div>
+                    <div class="gp-mutter mini" id="s1-msg">接近中のパケットの宛先ポートと中身を見て、「通過」か「迎撃」か判断しようペン！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="gp-btn primary" onclick="switchStage(2)">次へ：S2 DNS＆FWルール表 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: 2025進研模試型 DNS名前解決 -> FWルール表 -->
+            <div id="stage-2" class="stage-pane">
+                <div class="gp-box">
+                    <div class="stage-head">
+                        <h2>🛡️ S2：DNS名前解決 ＆ FWルール表照合（2025進研模試型）</h2>
+                        <span class="st-badge" id="badge-s2">未完了</span>
+                    </div>
+                    <p class="gp-lead">生徒PCが <code>http://www.gakkou.example.com</code> へ接続要求！まずDNS表でIPを調べ、下のFWルール表で<strong>許可か拒否か</strong>を判定しよう。</p>
+                    <div class="tbl-grid">
+                        <table class="gp-tbl">
+                            <thead><tr><th colspan="2">DNS 名前解決表</th></tr></thead>
+                            <tbody>
+                                <tr><td>www.gakkou.example.com</td><td><code>203.0.113.1</code></td></tr>
+                                <tr><td>lms.gakkou.example.com</td><td><code>203.0.113.2</code></td></tr>
+                            </tbody>
+                        </table>
+                        <table class="gp-tbl">
+                            <thead><tr><th>宛先IP</th><th>プロトコル</th><th>動作</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>203.0.113.1</code></td><td>HTTP (80)</td><td class="ng-cell">拒否</td></tr>
+                                <tr><td><code>203.0.113.1</code></td><td>HTTPS (443)</td><td class="ok-cell">許可</td></tr>
+                                <tr><td><code>203.0.113.2</code></td><td>HTTP (80)</td><td class="ok-cell">許可</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="s2-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="gp-btn" onclick="switchStage(1)">◀ S1</button>
+                        <button type="button" class="gp-btn primary" onclick="switchStage(3)">次へ：S3 ポート＆脅威識別 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: ポート番号 & 脅威識別 -->
+            <div id="stage-3" class="stage-pane">
+                <div class="gp-box">
+                    <div class="stage-head">
+                        <h2>📡 S3：定番ポート番号（80 / 443 / 53）＆ 脅威識別</h2>
+                        <span class="st-badge" id="badge-s3">未クリア</span>
+                    </div>
+                    <div class="port-strip">
+                        <span class="port-chip"><strong>80</strong> HTTP（平文Web）</span>
+                        <span class="port-chip"><strong>443</strong> HTTPS（暗号化Web）</span>
+                        <span class="port-chip"><strong>53</strong> DNS（名前解決）</span>
+                    </div>
+                    <div id="s3-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="gp-btn" onclick="switchStage(2)">◀ S2</button>
+                        <button type="button" class="gp-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト演習(6問) -->
+            <div id="stage-4" class="stage-pane">
+                <div class="gp-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆絞込ガイド）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="gp-lead">全6問すべて中立SVG図解付き・<code>💡 絞込ガイド</code>対応！DNS・FW・TCP/IP・ポート番号を実戦形式で仕上げよう。</p>
+                    <div id="quiz-list"></div>
+                    <div class="gp-actions" style="margin-top:12px;">
+                        <button type="button" id="btn-finish-game" class="gp-btn primary" onclick="showClear()">🏆 防衛ランク＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-clear" class="screen">
+            <div class="gp-box">
+                <h2>🏆 DEFENSE CLEAR!! 銀河パケット防衛達成！</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="ギャラクシーパケット防衛隊 クリア記念バナー" class="hero-banner-img"></div>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>防衛ランク</span><strong id="clear-rank">S</strong></div>
+                    <div class="c-stat"><span>迎撃スコア</span><strong id="clear-score">0</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="gp-mutter"><strong>チルペンギン砲手：</strong>「攻撃編隊ぜんぶ迎撃できたペン…もうシフト上がりにして魚くわえて寝るペン…」</div>
+                <div id="passcode-slot"></div>
+                <div class="gp-actions" style="margin-top:12px;">
+                    <button type="button" class="gp-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="gp-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme":"boss","guides":{"stage-1":{"text":"接近中のパケット情報を見て「通過（許可）」か「迎撃（拒否）」を4機連続で判定しよう！","target":"#s1-packet-info"},"stage-2":{"text":"DNS表でドメインをIPアドレスへ変換してから、FWルール表の宛先IP×プロトコルで判定しよう！","target":"#s2-checks"},"stage-3":{"text":"定番ポート番号（80/443/53）とサイバー攻撃の手口を見分けよう！","target":"#s3-checks"},"stage-4":{"text":"図表付き6問に挑戦！「💡 絞込ガイド」で紛らわしい選択肢の誤答理由も確認できるよ！","target":"#quiz-list"}}};</script>
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-review.js"></script>
+</body>
+</html>
