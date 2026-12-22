@@ -52,6 +52,18 @@
                     </div>
                     <canvas id="space-cv" width="560" height="190"></canvas>
                     <div class="packet-card" id="s1-packet-info">読み込み中…</div>
+                    <div class="fw-mini-wrap">
+                        <div class="lab-mini-title">🛡️ 簡易FWルール表（判定したパケットの一致行が光るよ！）</div>
+                        <table class="mini-tbl" id="s1-fw-mini">
+                            <thead><tr><th>#</th><th>条件</th><th>動作</th></tr></thead>
+                            <tbody>
+                                <tr id="fwr-0"><td>1</td><td>HTTPS (443) 許可済</td><td class="ok-cell">許可</td></tr>
+                                <tr id="fwr-1"><td>2</td><td>連続PORT SCAN</td><td class="ng-cell">拒否</td></tr>
+                                <tr id="fwr-2"><td>3</td><td>DNS (53) 正規問合せ</td><td class="ok-cell">許可</td></tr>
+                                <tr id="fwr-3"><td>4</td><td>送信元 198.51.100.99</td><td class="ng-cell">拒否</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                     <div class="gp-actions" style="justify-content:center;">
                         <button type="button" class="gp-btn allow-btn" onclick="judgePacket('allow')">🟢 通過させる（許可）</button>
                         <button type="button" class="gp-btn fire-btn" onclick="judgePacket('block')">🔴 迎撃する（拒否）</button>
@@ -76,18 +88,27 @@
                         <table class="gp-tbl">
                             <thead><tr><th colspan="2">DNS 名前解決表</th></tr></thead>
                             <tbody>
-                                <tr><td>www.gakkou.example.com</td><td><code>203.0.113.1</code></td></tr>
-                                <tr><td>lms.gakkou.example.com</td><td><code>203.0.113.2</code></td></tr>
+                                <tr id="dns-www"><td>www.gakkou.example.com</td><td><code>203.0.113.1</code></td></tr>
+                                <tr id="dns-lms"><td>lms.gakkou.example.com</td><td><code>203.0.113.2</code></td></tr>
                             </tbody>
                         </table>
                         <table class="gp-tbl">
                             <thead><tr><th>宛先IP</th><th>プロトコル</th><th>動作</th></tr></thead>
                             <tbody>
-                                <tr><td><code>203.0.113.1</code></td><td>HTTP (80)</td><td class="ng-cell">拒否</td></tr>
-                                <tr><td><code>203.0.113.1</code></td><td>HTTPS (443)</td><td class="ok-cell">許可</td></tr>
-                                <tr><td><code>203.0.113.2</code></td><td>HTTP (80)</td><td class="ok-cell">許可</td></tr>
+                                <tr id="fw2-www-http"><td><code>203.0.113.1</code></td><td>HTTP (80)</td><td class="ng-cell">拒否</td></tr>
+                                <tr id="fw2-www-https"><td><code>203.0.113.1</code></td><td>HTTPS (443)</td><td class="ok-cell">許可</td></tr>
+                                <tr id="fw2-lms-http"><td><code>203.0.113.2</code></td><td>HTTP (80)</td><td class="ok-cell">許可</td></tr>
                             </tbody>
                         </table>
+                    </div>
+                    <div class="mini-lab-card" id="s2-trace-lab" style="margin:8px 0;">
+                        <div class="lab-mini-title">🔍 2段階トレース体験（URLを押してDNS→FWの順に見よう！）</div>
+                        <div class="lab-pills">
+                            <button type="button" class="lab-act-btn" onclick="traceUrl('http://www.gakkou.example.com','dns-www','fw2-www-http',false)">http://www...</button>
+                            <button type="button" class="lab-act-btn" onclick="traceUrl('https://www.gakkou.example.com','dns-www','fw2-www-https',true)">https://www...</button>
+                            <button type="button" class="lab-act-btn" onclick="traceUrl('http://lms.gakkou.example.com','dns-lms','fw2-lms-http',true)">http://lms...</button>
+                        </div>
+                        <div class="lab-note" id="s2-trace-msg">上のURLボタンを押すと、①DNS解決行（青）→ ②FWルール命中行（緑/赤）が順番に光るペン！</div>
                     </div>
                     <div id="s2-checks" class="check-grid"></div>
                     <div class="stage-footer">
@@ -109,6 +130,7 @@
                         <span class="port-chip"><strong>443</strong> HTTPS（暗号化Web）</span>
                         <span class="port-chip"><strong>53</strong> DNS（名前解決）</span>
                     </div>
+                    <div class="mini-lab-card" id="s3-tcp-udp-lab" style="margin:8px 0;"></div>
                     <div id="s3-checks" class="check-grid"></div>
                     <div class="stage-footer">
                         <button type="button" class="gp-btn" onclick="switchStage(2)">◀ S2</button>

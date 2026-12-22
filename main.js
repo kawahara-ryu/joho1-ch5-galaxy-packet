@@ -116,6 +116,10 @@ function judgePacket(choice) {
         shield = Math.max(0, shield - 1);
         document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `⚠️ 誤判定！「${p.name}」は本来「${p.kind === 'allow' ? '通過' : '迎撃'}」が正解ペン…`);
     }
+    const curIdx = pIdx;
+    document.querySelectorAll('#s1-fw-mini tbody tr').forEach(tr => tr.classList.remove('fw-hit-ok', 'fw-hit-ng'));
+    const hitRow = document.getElementById(`fwr-${curIdx}`);
+    if (hitRow) hitRow.classList.add(p.kind === 'allow' ? 'fw-hit-ok' : 'fw-hit-ng');
     pIdx++;
     const b1 = document.getElementById('badge-s1');
     if (b1) {
@@ -127,46 +131,98 @@ function judgePacket(choice) {
 
 function resetWave() {
     pIdx = 0; shield = 3; judged = 0;
+    document.querySelectorAll('#s1-fw-mini tbody tr').forEach(tr => tr.classList.remove('fw-hit-ok', 'fw-hit-ng'));
     document.getElementById('badge-s1')?.classList.remove('ok');
     document.getElementById('badge-s1') && (document.getElementById('badge-s1').textContent = '判定 0/4');
     document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = '再出撃！編隊のポート番号と送信元を見て判断しようペン！');
     sound.playClick(); renderPacketInfo(); drawSpace(); updateHud();
 }
 
+function traceUrl(url, dnsRowId, fwRowId, isAllow) {
+    sound.playClick();
+    document.querySelectorAll('#stage-2 tr.tr-dns-hi, #stage-2 tr.tr-fw-ok, #stage-2 tr.tr-fw-ng').forEach(el => el.classList.remove('tr-dns-hi', 'tr-fw-ok', 'tr-fw-ng'));
+    document.getElementById(dnsRowId)?.classList.add('tr-dns-hi');
+    const msg = document.getElementById('s2-trace-msg');
+    if (msg) msg.innerHTML = `① DNS表で <code>${url}</code> を名前解決中…`;
+    setTimeout(() => {
+        document.getElementById(fwRowId)?.classList.add(isAllow ? 'tr-fw-ok' : 'tr-fw-ng');
+        if (msg) msg.innerHTML = `② FW表に一致 → <strong style="color:${isAllow ? '#6EE7B7' : '#FDA4AF'};">${isAllow ? '⭕ 許可（通過OK）' : '❌ 拒否（遮断！）'}</strong>`;
+    }, 280);
+}
+
 function renderS2() {
     const w = document.getElementById('s2-checks'); if (!w) return;
     w.innerHTML = `
-        <div class="chk-card ${s2Ok[1] ? 'ok' : ''}"><strong>問1：</strong><code>www.gakkou.example.com</code> の宛先IPアドレスは？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(1,true,this)">203.0.113.1</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">203.0.113.2</button></div></div>
-        <div class="chk-card ${s2Ok[2] ? 'ok' : ''}"><strong>問2：</strong><code>http://www.gakkou.example.com</code> への通信をFW表で判定すると？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(2,false,this)">許可</button><button type="button" class="opt-btn" onclick="chkS2(2,true,this)">拒否</button></div></div>`;
+        <div class="chk-card ${s2Ok[1] ? 'ok' : ''}" id="chk-s2-1"><strong>問1：</strong><code>www.gakkou.example.com</code> の宛先IPアドレスは？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(1,true,this)">203.0.113.1</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">203.0.113.2</button></div>
+            <div class="chk-fb" id="chk-s2-fb-1"></div></div>
+        <div class="chk-card ${s2Ok[2] ? 'ok' : ''}" id="chk-s2-2"><strong>問2：</strong><code>http://www.gakkou.example.com</code> への通信をFW表で判定すると？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(2,false,this)">許可</button><button type="button" class="opt-btn" onclick="chkS2(2,true,this)">拒否</button></div>
+            <div class="chk-fb" id="chk-s2-fb-2"></div></div>`;
 }
 function chkS2(id, ok, btn) {
+    const card = document.getElementById(`chk-s2-${id}`);
+    card?.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { sound.playSuccess(); s2Ok[id] = true; if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    const fb = document.getElementById(`chk-s2-fb-${id}`);
+    const msgs = {
+        1: ok ? '⭕ 正解！DNS表の1行目で www → 203.0.113.1 に変換されるよ！' : '❌ 惜しい！203.0.113.2 は lms のIPアドレスだよ。',
+        2: ok ? '⭕ 正解！IP .1 かつ HTTP(80) はFWルール1行目で「拒否」になっているよ！' : '❌ 惜しい！http(80)とhttps(443)の見間違いに要注意！.1 の HTTP(80) は拒否だよ。'
+    };
+    if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
+    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
+let tcpUdpMode = 'idle';
+function runTcpUdpDemo() {
+    sound.playClick();
+    tcpUdpMode = 'done';
+    const el = document.getElementById('s3-tcp-udp-lab'); if (!el) return;
+    el.innerHTML = `<div class="lab-mini-title">📦 TCP vs UDP パケット到達比較（#2が途中で欠損したとき）</div>
+        <div class="tu-grid">
+            <div class="tu-box ok"><strong>TCP（確実性重視・Web/ファイル）</strong><div class="tu-pkts">[#1✓] [#2×→再送✓] [#3✓]</div><div class="lab-note">到達率 <strong>3/3</strong>（欠損をACKで確認して再送！）</div></div>
+            <div class="tu-box warn"><strong>UDP（高速性重視・通話/ライブ）</strong><div class="tu-pkts">[#1✓] [#2×破棄] [#3✓]</div><div class="lab-note">到達率 <strong>2/3</strong>（再送せず低遅延を優先！）</div></div>
+        </div>
+        <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="runTcpUdpDemo()">🔁 もう一度送信実験</button></div>`;
+}
+
 function renderS3() {
+    const tu = document.getElementById('s3-tcp-udp-lab');
+    if (tu) {
+        tu.innerHTML = `<div class="lab-mini-title">📦 TCP vs UDP パケット到達比較（#2欠損テスト）</div>
+            <div class="lab-note">ボタンを押して、途中でパケットが1つ消えたときの両方式の違いを見比べよう！</div>
+            <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="runTcpUdpDemo()">🚀 3パケット送信して比較！</button></div>`;
+    }
     const w = document.getElementById('s3-checks'); if (!w) return;
     w.innerHTML = `
-        <div class="chk-card ${s3Ok[1] ? 'ok' : ''}"><strong>問1：</strong>暗号化Web通信（HTTPS）で使われる定番ポート番号は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">80</button><button type="button" class="opt-btn" onclick="chkS3(1,true,this)">443</button><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">53</button></div></div>
-        <div class="chk-card ${s3Ok[2] ? 'ok' : ''}"><strong>問2：</strong>大量の要求を送りつけてサーバを停止させる攻撃は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(2,true,this)">DDoS攻撃</button><button type="button" class="opt-btn" onclick="chkS3(2,false,this)">DNS名前解決</button></div></div>`;
+        <div class="chk-card ${s3Ok[1] ? 'ok' : ''}" id="chk-s3-1"><strong>問1：</strong>暗号化Web通信（HTTPS）で使われる定番ポート番号は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">80</button><button type="button" class="opt-btn" onclick="chkS3(1,true,this)">443</button><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">53</button></div>
+            <div class="chk-fb" id="chk-s3-fb-1"></div></div>
+        <div class="chk-card ${s3Ok[2] ? 'ok' : ''}" id="chk-s3-2"><strong>問2：</strong>大量の要求を送りつけてサーバを停止させる攻撃は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(2,true,this)">DDoS攻撃</button><button type="button" class="opt-btn" onclick="chkS3(2,false,this)">DNS名前解決</button></div>
+            <div class="chk-fb" id="chk-s3-fb-2"></div></div>`;
 }
 function chkS3(id, ok, btn) {
+    const card = document.getElementById(`chk-s3-${id}`);
+    card?.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    const fb = document.getElementById(`chk-s3-fb-${id}`);
+    const msgs = {
+        1: ok ? '⭕ 正解！443は暗号化HTTPS！80は平文HTTP、53はDNS名前解決だよ！' : '❌ 惜しい！80は暗号化なしのHTTP、53はDNS。暗号化HTTPSは 443 だよ！',
+        2: ok ? '⭕ 正解！複数の踏み台端末から同時大量アクセスで過負荷停止させる攻撃がDDoSだよ！' : '❌ 惜しい！DNS名前解決はドメイン名をIPへ変換する正常な仕組みだよ。'
+    };
+    if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
 const toraModal = LegoUI.createToraModal({
     modalId: 'modal-tora', title: '📘 虎の巻：DNS・FWルール・ポート番号', soundEngine: sound,
     tabs: [
-        { label: '1. DNSとIP', html: '<p>DNSはドメイン名（例：<code>www.gakkou.example.com</code>）をIPアドレス（例：<code>203.0.113.1</code>）へ変換する仕組みです。</p>' },
-        { label: '2. FWルール', html: '<p>ファイアウォール(FW)はルール表の「送信元/宛先IP」×「ポート番号(プロトコル)」を上から照合して<strong>許可／拒否</strong>を決めます。</p>' },
-        { label: '3. 定番ポート', html: '<p><code>80</code>=HTTP（平文）／<code>443</code>=HTTPS（暗号化）／<code>53</code>=DNS（名前解決）。DDoSは大量アクセスで停止させる攻撃です。</p>' },
+        { label: '1. DNSとFW', html: '<p><strong>① DNS</strong>でドメイン名をIPアドレスへ変換 → <strong>② FWルール表</strong>を上から照合して許可/拒否を決定！</p><table class="tora-tbl"><thead><tr><th>方針</th><th>ルール特徴</th><th>安全性</th></tr></thead><tbody><tr><td>ホワイトリスト</td><td>必要だけ許可・他全拒否</td><td><strong>高（推奨）</strong></td></tr><tr><td>ブラックリスト</td><td>危険だけ拒否・他許可</td><td>漏れ注意</td></tr></tbody></table>' },
+        { label: '2. 定番ポート', html: '<table class="tora-tbl"><thead><tr><th>ポート</th><th>プロトコル</th><th>役割</th></tr></thead><tbody><tr><td><code>80</code></td><td>HTTP</td><td>平文Web通信</td></tr><tr><td><code>443</code></td><td>HTTPS</td><td><strong>暗号化Web通信</strong></td></tr><tr><td><code>53</code></td><td>DNS</td><td>名前解決</td></tr><tr><td><code>25</code></td><td>SMTP</td><td>メール送信</td></tr></tbody></table>' },
+        { label: '3. TCP vs UDP', html: '<table class="tora-tbl"><thead><tr><th>方式</th><th>特徴</th><th>向く用途</th></tr></thead><tbody><tr><td><strong>TCP</strong></td><td>確認応答(ACK)・再送あり／確実</td><td>Web・メール・ファイル</td></tr><tr><td><strong>UDP</strong></td><td>再送なし／軽量・低遅延</td><td>通話・ライブ配信</td></tr></tbody></table>' },
     ]
 });
 
@@ -183,7 +239,7 @@ const quizDataRaw = [
     {
         title: 'Q2. ポート番号とプロトコルの対応',
         text: '図の通信のうち、暗号化されてWebページを送受信する際に用いられる標準ポート番号はどれか。',
-        svg: '<svg viewBox="0 0 380 56" width="100%" style="max-width:380px;"><text x="190" y="24" fill="#7DD3FC" font-size="11" font-family="Consolas" text-anchor="middle">PC  ──[ HTTPS / Port: ? ]──  Webサーバ</text><text x="190" y="43" fill="#CBD5E1" font-size="10" text-anchor="middle">候補: 25 / 53 / 80 / 443</text></svg>',
+        svg: '<svg viewBox="0 0 400 72" width="100%" style="max-width:400px;"><rect x="14" y="18" width="84" height="36" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/><text x="56" y="40" fill="#E0F2FE" font-size="11" text-anchor="middle">生徒PC</text><line x1="98" y1="36" x2="144" y2="36" stroke="#FACC15" stroke-width="2.5"/><rect x="144" y="12" width="112" height="48" rx="8" fill="#1E3A8A" stroke="#FACC15" stroke-width="2"/><text x="200" y="32" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">HTTPS (暗号化)</text><text x="200" y="49" fill="#7DD3FC" font-size="10.5" font-family="Consolas" text-anchor="middle">Port: [ ? ]</text><line x1="256" y1="36" x2="302" y2="36" stroke="#FACC15" stroke-width="2.5"/><rect x="302" y="18" width="84" height="36" rx="7" fill="#064E3B" stroke="#34D399" stroke-width="2"/><text x="344" y="40" fill="#A7F3D0" font-size="10.5" text-anchor="middle">Webサーバ</text></svg>',
         opts: ['ポート 25', 'ポート 53', 'ポート 80', 'ポート 443'],
         ans: 3, exp: 'HTTPSの標準ポート番号は 443 です。80は暗号化されないHTTP、53はDNS、25はメール送信(SMTP)です。',
         elimReasons: { 'ポート 25': 'メール送信（SMTP）用のポート番号です。', 'ポート 53': 'DNS名前解決用のポート番号です。', 'ポート 80': '暗号化なしのHTTP用のポート番号です。' }
@@ -199,7 +255,7 @@ const quizDataRaw = [
     {
         title: 'Q4. TCPとUDPの通信特性',
         text: '図のように「再送確認ありで確実に届ける」通信と「軽量・高速な」通信の組み合わせはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="24" fill="#FEF08A" font-size="11" text-anchor="middle">① 確実性重視 [ ? ]  ／  ② 低遅延・高速 [ ? ]</text><text x="190" y="42" fill="#94A3B8" font-size="10" text-anchor="middle">Web・ファイル転送 vs 音声通話・ライブ配信</text></svg>',
+        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><rect x="14" y="12" width="176" height="52" rx="8" fill="#064E3B" stroke="#34D399" stroke-width="2"/><text x="102" y="32" fill="#A7F3D0" font-size="10.5" font-weight="bold" text-anchor="middle">① 確実性重視 [ ? ]</text><text x="102" y="50" fill="#E2E8F0" font-size="9.5" text-anchor="middle">再送あり／Web・ファイル</text><rect x="210" y="12" width="176" height="52" rx="8" fill="#78350F" stroke="#FACC15" stroke-width="2"/><text x="298" y="32" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">② 低遅延・高速 [ ? ]</text><text x="298" y="50" fill="#E2E8F0" font-size="9.5" text-anchor="middle">再送なし／通話・配信</text></svg>',
         opts: ['①UDP ／ ②TCP', '①TCP ／ ②UDP', '①DNS ／ ②TLS', '①ARP ／ ②SSH'],
         ans: 1, exp: 'TCPは到達確認・再送制御を行い確実性が高く、UDPは手順を省いて低遅延・高速な通信に向きます。',
         elimReasons: { '①UDP ／ ②TCP': '確実性と高速性の役割が逆になっています。', '①DNS ／ ②TLS': '名前解決と暗号化の仕組みで転送制御ではありません。', '①ARP ／ ②SSH': 'アドレス解決と遠隔操作の仕組みです。' }
@@ -215,7 +271,7 @@ const quizDataRaw = [
     {
         title: 'Q6. FWのホワイトリスト運用',
         text: '図のようなFW設計方針のうち、「原則すべて拒否し、業務に必要な通信だけ許可する」方式はどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="24" fill="#6EE7B7" font-size="11" font-family="Consolas" text-anchor="middle">ルール最終行 ： それ以外の通信 → すべて拒否</text><text x="190" y="42" fill="#CBD5E1" font-size="10" text-anchor="middle">安全性を重視する基本ルール</text></svg>',
+        svg: '<svg viewBox="0 0 400 78" width="100%" style="max-width:400px;"><rect x="20" y="10" width="360" height="58" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2"/><rect x="34" y="20" width="332" height="16" rx="4" fill="#065F46"/><text x="200" y="32" fill="#ECFDF5" font-size="9.5" text-anchor="middle">必要な通信だけ明示して → 許可</text><rect x="34" y="42" width="332" height="16" rx="4" fill="#7F1D1D"/><text x="200" y="54" fill="#FFE4E6" font-size="9.5" text-anchor="middle">それ以外の通信すべて → 拒否（最終行）</text></svg>',
         opts: ['ブラック方式', 'ホワイト方式', 'キャッシュ方式', 'ミラー方式'],
         ans: 1, exp: '必要な通信だけを明示的に許可し、その他を全拒否する方式がホワイトリスト（許可リスト）方式です。',
         elimReasons: { 'ブラック方式': '危険な通信だけ拒否し他は許可する方式です。', 'キャッシュ方式': '通信データを一時保存して高速化する技術です。', 'ミラー方式': '同じデータを別媒体へ複製保存する技術です。' }
@@ -254,13 +310,25 @@ function answerQuiz(qi, oi, btn) {
     btn.classList.add(oi === q.ans ? 'correct' : 'wrong');
     if (oi === q.ans) sound.playSuccess(); else sound.playAlert();
     const expEl = document.getElementById(`qexp-${qi}`);
-    if (expEl) { expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解ペン！</strong>' : '❌ <strong>不正解ペン！</strong>'} ${q.exp}`; expEl.classList.add('show'); }
+    if (expEl) {
+        const rows = q.opts.map((o) => {
+            const isOk = o === q.opts[q.ans];
+            const reason = isOk ? q.exp : ((q.elimReasons && q.elimReasons[o]) || '条件と合わないため除外できます。');
+            return `<div class="anat-row ${isOk ? 'ok' : 'ng'}"><strong>${isOk ? '⭕ 正解' : '❌ ×'}「${o}」</strong><span>${reason}</span></div>`;
+        }).join('');
+        expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解ペン！</strong>' : '❌ <strong>不正解ペン！</strong>'} ${q.exp}<div class="anat-wrap"><button type="button" class="btn-anat-all" onclick="toggleAnat(${qi})">📋 全4選択肢の○×解剖を見る</button><div class="anat-all-box" id="qanat-${qi}">${rows}</div></div>`;
+        expEl.classList.add('show');
+    }
     const answered = Object.keys(quizAnswers).length;
     const correct = Object.keys(quizAnswers).filter(k => quizAnswers[k] === quizData[k].ans).length;
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
     updateHud();
+}
+function toggleAnat(qi) {
+    document.getElementById(`qanat-${qi}`)?.classList.toggle('show');
+    sound.playClick();
 }
 function showClear() {
     sound.playFanfare(); showScreen('screen-clear');
