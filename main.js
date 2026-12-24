@@ -11,6 +11,8 @@ const PACKETS = [
 let pIdx = 0, shield = 3, score = 0, judged = 0;
 const s2Ok = { 1: false, 2: false };
 const s3Ok = { 1: false, 2: false };
+const customFw = { https: true, http: false, scan: false };
+let encapStep = 0;
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id)?.classList.add('active'); }
@@ -107,6 +109,7 @@ function judgePacket(choice) {
     const p = PACKETS[pIdx]; if (!p) return;
     const ok = choice === p.kind;
     judged++;
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 0);
     if (ok) {
         sound.playSuccess();
         score += 150;
@@ -124,7 +127,7 @@ function judgePacket(choice) {
     const b1 = document.getElementById('badge-s1');
     if (b1) {
         b1.textContent = `判定 ${Math.min(4, pIdx)}/4`;
-        if (pIdx >= PACKETS.length) { b1.classList.add('ok'); clearedStages[1] = true; }
+        if (pIdx >= PACKETS.length) { b1.classList.add('ok'); clearedStages[1] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 1); }
     }
     renderPacketInfo(); drawSpace(); updateHud();
 }
@@ -140,6 +143,7 @@ function resetWave() {
 
 function traceUrl(url, dnsRowId, fwRowId, isAllow) {
     sound.playClick();
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 0);
     document.querySelectorAll('#stage-2 tr.tr-dns-hi, #stage-2 tr.tr-fw-ok, #stage-2 tr.tr-fw-ng').forEach(el => el.classList.remove('tr-dns-hi', 'tr-fw-ok', 'tr-fw-ng'));
     document.getElementById(dnsRowId)?.classList.add('tr-dns-hi');
     const msg = document.getElementById('s2-trace-msg');
@@ -150,7 +154,36 @@ function traceUrl(url, dnsRowId, fwRowId, isAllow) {
     }, 280);
 }
 
+function toggleCustomFw(k) { customFw[k] = !customFw[k]; sound.playClick(); renderCustomFw(''); }
+function testCustomFw() {
+    let msg = '';
+    if (!customFw.https) {
+        sound.playAlert();
+        msg = '⚠️ 正規の課題提出（HTTPS 443）まで遮断してしまったペン！必要な通信は許可しよう！';
+    } else if (customFw.scan || customFw.http) {
+        sound.playAlert();
+        msg = `⚠️ ${customFw.scan ? '攻撃スキャン' : '平文HTTP(80)'}がすり抜けてしまったペン！危険な通信は拒否しよう！`;
+    } else {
+        sound.playSuccess();
+        if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 1);
+        msg = '🛡️ 完璧ホワイトリスト防衛！正規HTTPS(443)だけ通して攻撃を完全遮断したペン！';
+    }
+    renderCustomFw(msg);
+}
+function renderCustomFw(resMsg) {
+    const el = document.getElementById('s2-custom-fw'); if (!el) return;
+    el.innerHTML = `<div class="lab-mini-title">🛠️ カスタムFW防衛モード（自分でルールを組もう！）</div>
+        <div class="cfw-grid">
+            <button type="button" class="cfw-btn ${customFw.https ? 'allow' : 'block'}" onclick="toggleCustomFw('https')">HTTPS (443)：<strong>${customFw.https ? '許可' : '拒否'}</strong></button>
+            <button type="button" class="cfw-btn ${customFw.http ? 'allow' : 'block'}" onclick="toggleCustomFw('http')">HTTP (80)：<strong>${customFw.http ? '許可' : '拒否'}</strong></button>
+            <button type="button" class="cfw-btn ${customFw.scan ? 'allow' : 'block'}" onclick="toggleCustomFw('scan')">PORT SCAN：<strong>${customFw.scan ? '許可' : '拒否'}</strong></button>
+        </div>
+        <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="testCustomFw()">▶ 防衛テスト実行</button></div>
+        ${resMsg ? `<div class="lab-note" style="margin-top:4px;font-weight:800;">${resMsg}</div>` : ''}`;
+}
+
 function renderS2() {
+    renderCustomFw('');
     const w = document.getElementById('s2-checks'); if (!w) return;
     w.innerHTML = `
         <div class="chk-card ${s2Ok[1] ? 'ok' : ''}" id="chk-s2-1"><strong>問1：</strong><code>www.gakkou.example.com</code> の宛先IPアドレスは？
@@ -187,7 +220,21 @@ function runTcpUdpDemo() {
         <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="runTcpUdpDemo()">🔁 もう一度送信実験</button></div>`;
 }
 
+function stepEncap() { encapStep = (encapStep + 1) % 5; sound.playClick(); if (encapStep >= 4 && window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 0); renderEncapLab(); }
+function renderEncapLab() {
+    const el = document.getElementById('s3-encap-lab'); if (!el) return;
+    let inner = '<span class="enc-core">📦 本文データ</span>';
+    if (encapStep >= 1) inner = `<div class="enc-l l1"><strong>① アプリ層 (HTTP)</strong>${inner}</div>`;
+    if (encapStep >= 2) inner = `<div class="enc-l l2"><strong>② トランスポート層 (TCP:443)</strong>${inner}</div>`;
+    if (encapStep >= 3) inner = `<div class="enc-l l3"><strong>③ インターネット層 (IPアドレス)</strong>${inner}</div>`;
+    if (encapStep >= 4) inner = `<div class="enc-l l4"><strong>④ NWインタフェース層 (MACアドレス)</strong>${inner}</div>`;
+    el.innerHTML = `<div class="lab-mini-title">✉️ TCP/IP 4層カプセル化アニメ（${encapStep}/4 封筒）</div>
+        <div class="enc-wrap">${inner}</div>
+        <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="stepEncap()">${encapStep < 4 ? '▶ 次の封筒をかぶせる' : '↻ 最初から戻す'}</button></div>`;
+}
+
 function renderS3() {
+    renderEncapLab();
     const tu = document.getElementById('s3-tcp-udp-lab');
     if (tu) {
         tu.innerHTML = `<div class="lab-mini-title">📦 TCP vs UDP パケット到達比較（#2欠損テスト）</div>
@@ -213,7 +260,7 @@ function chkS3(id, ok, btn) {
         2: ok ? '⭕ 正解！複数の踏み台端末から同時大量アクセスで過負荷停止させる攻撃がDDoSだよ！' : '❌ 惜しい！DNS名前解決はドメイン名をIPへ変換する正常な仕組みだよ。'
     };
     if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 1); const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
@@ -324,6 +371,7 @@ function answerQuiz(qi, oi, btn) {
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
+    if (window.LegoDeepLearn) LegoDeepLearn.onAnswer(qi, oi === q.ans);
     updateHud();
 }
 function toggleAnat(qi) {
@@ -342,3 +390,58 @@ function showClear() {
 }
 
 prepareQuiz(); renderQuiz(); renderPacketInfo(); renderS2(); renderS3(); drawSpace(); updateHud();
+if (window.LegoDeepLearn) {
+    LegoDeepLearn.init({
+        charName: 'チルペンギン',
+        sound,
+        stageTodos: {
+            1: ['パケットを1機判定', '4機すべて迎撃/通過'],
+            2: ['DNS→FWトレース', 'カスタムFW防衛成功'],
+            3: ['4層封筒を最後まで実行', '確認2問を正解']
+        },
+        hintsByTitle: {
+            'Q1. DNS名前解決とFW判定（2025進研模試型）': '先に左のDNS表で lms のIP（.1 か .2）を確認してから右のFW表を見よう！',
+            'Q2. ポート番号とプロトコルの対応': '暗号化Web通信（HTTPS）は 80 じゃなく大きい番号の方！',
+            'Q3. TCP/IP階層モデルの役割': 'IPアドレスとルータで宛先ネットワークまで運ぶ層だよ！',
+            'Q4. TCPとUDPの通信特性': 'Webなど欠けたら困る通信はTCP、通話など速さ重視はUDP！',
+            'Q5. サイバー攻撃の識別': '複数の端末から一斉に大量アクセスして止める「分散型」攻撃！',
+            'Q6. FWのホワイトリスト運用': '「許可リストに載っているものだけ通す」方式の名前だよ！'
+        },
+        analogyByTitle: {
+            'Q1. DNS名前解決とFW判定（2025進研模試型）': { story: '電話帳（DNS）で住所を調べてから、関所の通行証（FW表）に照らす2ステップペン！', trap: 'http と https の1文字違いでFW行を見間違えるミスが激多いよ！' },
+            'Q2. ポート番号とプロトコルの対応': { story: 'IPが「建物の住所」、ポート番号が「何号室の窓口か」だよ！', trap: 'HTTP(80)とHTTPS(443)を逆に覚えないように注意！' },
+            'Q3. TCP/IP階層モデルの役割': { story: 'インターネット層は「全国の郵便ルートを決める配達局」の役割ペン！', trap: 'ポート番号は1つ上のトランスポート層だよ！' },
+            'Q4. TCPとUDPの通信特性': { story: 'TCPは「既読確認ありの丁寧な宅配」、UDPは「どんどん投げるライブ中継」ペン！', trap: '①確実と②高速の順番が逆の選択肢に要注意！' },
+            'Q5. サイバー攻撃の識別': { story: '何百人も同時にお店に押し寄せてレジをパンクさせる迷惑行為ペン！', trap: 'パスワード総当たりや偽サイト誘導と混同しないこと！' },
+            'Q6. FWのホワイトリスト運用': { story: '会員証がある人だけ入れて、それ以外は全員お断りの最強ガードペン！', trap: 'ブラック方式は「悪い人だけ断る」逆の発想だよ。' }
+        },
+        weapons: [
+            { title: 'DNS → FW 2段階', formula: 'ドメイン → IP → ルール照合', tip: 'http(80) と https(443) の1文字を必ず指差し確認！' },
+            { title: '定番ポート番号', formula: '80 HTTP / 443 HTTPS / 53 DNS', tip: 'メール送信(SMTP)は 25 番。' },
+            { title: 'TCP vs UDP ＆ 4層', formula: 'TCP=確実再送 / UDP=低遅延', tip: 'IP経路制御はインターネット層、ホワイトリストは原則全拒否！' }
+        ],
+        okawariGen() {
+            const pick = Math.floor(Math.random() * 2);
+            if (pick === 0) {
+                const items = [
+                    { p: 'HTTP（暗号化なしWeb）', ans: '80' },
+                    { p: 'HTTPS（暗号化Web）', ans: '443' },
+                    { p: 'DNS（名前解決）', ans: '53' },
+                    { p: 'SMTP（メール送信）', ans: '25' }
+                ];
+                const it = items[Math.floor(Math.random() * items.length)];
+                const opts = items.map(x => `ポート ${x.ans}`).sort(() => Math.random() - 0.5);
+                return { qHtml: `プロトコル「<strong>${it.p}</strong>」で使われる標準ポート番号は？`, opts, ansIdx: opts.indexOf(`ポート ${it.ans}`), exp: `${it.p} = <strong>ポート ${it.ans}</strong> だよ！` };
+            }
+            const hosts = [{ name: 'www', ip: '.1' }, { name: 'lms', ip: '.2' }];
+            const protos = ['HTTP(80)', 'HTTPS(443)'];
+            const allowMap = { '.1_HTTP(80)': Math.random() < 0.5, '.1_HTTPS(443)': true, '.2_HTTP(80)': Math.random() < 0.5, '.2_HTTPS(443)': true };
+            const th = hosts[Math.floor(Math.random() * hosts.length)];
+            const tp = protos[Math.floor(Math.random() * protos.length)];
+            const isOk = allowMap[`${th.ip}_${tp}`];
+            const ans = `${th.ip} で${isOk ? '許可' : '拒否'}`;
+            const opts = ['.1 で許可', '.1 で拒否', '.2 で許可', '.2 で拒否'].sort(() => Math.random() - 0.5);
+            return { qHtml: `DNS：<code>www→.1, lms→.2</code> ／ FW：<code>.1 HTTP=${allowMap['.1_HTTP(80)'] ? '許可' : '拒否'}, .1 HTTPS=許可, .2 HTTP=${allowMap['.2_HTTP(80)'] ? '許可' : '拒否'}, .2 HTTPS=許可</code>。<br><strong>${th.name}</strong> へ <strong>${tp}</strong> でアクセスした判定は？`, opts, ansIdx: opts.indexOf(ans), exp: `${th.name} は <code>${th.ip}</code>、${tp} は FW表より <strong>${isOk ? '許可' : '拒否'}</strong>！` };
+        }
+    });
+}

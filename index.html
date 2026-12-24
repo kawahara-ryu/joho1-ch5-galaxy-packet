@@ -6,6 +6,7 @@
     <title>ギャラクシーパケット防衛隊 〜ペンギン砲台の通信迎撃〜</title>
     <link rel="stylesheet" href="./lego-base.css">
     <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./lego-deep-learn.css">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -110,6 +111,7 @@
                         </div>
                         <div class="lab-note" id="s2-trace-msg">上のURLボタンを押すと、①DNS解決行（青）→ ②FWルール命中行（緑/赤）が順番に光るペン！</div>
                     </div>
+                    <div class="mini-lab-card" id="s2-custom-fw" style="margin:8px 0;"></div>
                     <div id="s2-checks" class="check-grid"></div>
                     <div class="stage-footer">
                         <button type="button" class="gp-btn" onclick="switchStage(1)">◀ S1</button>
@@ -130,6 +132,7 @@
                         <span class="port-chip"><strong>443</strong> HTTPS（暗号化Web）</span>
                         <span class="port-chip"><strong>53</strong> DNS（名前解決）</span>
                     </div>
+                    <div class="mini-lab-card" id="s3-encap-lab" style="margin:8px 0;"></div>
                     <div class="mini-lab-card" id="s3-tcp-udp-lab" style="margin:8px 0;"></div>
                     <div id="s3-checks" class="check-grid"></div>
                     <div class="stage-footer">
@@ -180,6 +183,7 @@
     <script src="./lego-pixel-world.js"></script>
     <script src="./lego-calc.js"></script>
     <script src="./lego-ninjutsu.js"></script>
+    <script src="./lego-deep-learn.js"></script>
     <script src="./main.js"></script>
     <script src="./lego-review.js"></script>
 </body>

@@ -118,3 +118,16 @@ tr.tr-dns-hi td { background: rgba(56, 189, 248, 0.3) !important; color: #FEF08A
 .anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
 .anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
 @media (max-width: 560px) { .tu-grid { grid-template-columns: minmax(0, 1fr); } }
+/* === v3.0 個別神ギミック === */
+.cfw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.cfw-btn { border-radius: 8px; padding: 7px 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer; font-family: inherit; border: 1.5px solid #475569; }
+.cfw-btn.allow { background: rgba(6, 78, 59, 0.55); border-color: #34D399; color: #ECFDF5; }
+.cfw-btn.block { background: rgba(127, 29, 29, 0.5); border-color: #FB7185; color: #FFE4E6; }
+.enc-wrap { display: flex; justify-content: center; margin: 6px 0; }
+.enc-core { display: inline-block; padding: 5px 10px; border-radius: 6px; background: #1E293B; color: #FEF08A; font-weight: 900; font-size: 0.78rem; margin-top: 3px; }
+.enc-l { border-radius: 8px; padding: 5px 8px; font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; box-sizing: border-box; }
+.enc-l.l1 { background: rgba(14, 116, 144, 0.3); border: 1.5px solid #38BDF8; color: #BAE6FD; }
+.enc-l.l2 { background: rgba(88, 28, 135, 0.3); border: 1.5px solid #C084FC; color: #F5D0FE; }
+.enc-l.l3 { background: rgba(120, 53, 15, 0.35); border: 1.5px solid #FACC15; color: #FEF08A; }
+.enc-l.l4 { background: rgba(6, 78, 59, 0.35); border: 1.5px solid #34D399; color: #A7F3D0; }
+@media (max-width: 560px) { .cfw-grid { grid-template-columns: minmax(0, 1fr); } }

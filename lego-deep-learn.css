@@ -1,0 +1,293 @@
+/* shared_components/lego-deep-learn.css (v1.0) */
+*, *::before, *::after {
+    font-variant-ligatures: none !important;
+    font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
+/* S1-S3 やることミニチェック */
+.dl-todo-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+}
+.dl-todo-item {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #CBD5E1;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+.dl-todo-item.done {
+    color: #A7F3D0;
+    background: rgba(6, 78, 59, 0.52);
+    border-color: #34D399;
+}
+
+/* S4 上部コントロールバー */
+.dl-quiz-bar {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid #334155;
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+}
+.dl-bar-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.dl-pill-btn {
+    border: 1.5px solid #475569;
+    background: #1E293B;
+    color: #E2E8F0;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+}
+.dl-pill-btn.on {
+    border-color: #38BDF8;
+    background: #0369A1;
+    color: #FEF08A;
+}
+.dl-pill-btn.retry:not(:disabled) {
+    border-color: #FB7185;
+    color: #FECDD3;
+}
+.dl-pill-btn.retry.on {
+    background: #BE123C;
+    color: #FFFFFF;
+}
+.dl-pill-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.dl-focus-nav {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+}
+.dl-focus-nav.show {
+    display: flex;
+}
+.dl-nav-btn {
+    border: 1.5px solid #475569;
+    background: #1E293B;
+    color: #FEF08A;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+}
+.dl-nav-btn:disabled { opacity: 0.4; cursor: default; }
+.dl-dots { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.dl-dot {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    background: #0F172A;
+    color: #CBD5E1;
+    font-size: 0.72rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+}
+.dl-dot.wrong { border-color: #FB7185; color: #FDA4AF; }
+.dl-dot.active { background: #FACC15; color: #0F172A; border-color: #FEF08A; }
+.quiz-card.dl-hidden { display: none !important; }
+
+/* 引っかけ注意語ハイライト */
+mark.dl-trap {
+    background: rgba(250, 204, 21, 0.28);
+    color: #FEF08A;
+    border-bottom: 2px solid #FACC15;
+    border-radius: 3px;
+    padding: 0 2px;
+    font-weight: 900;
+}
+
+/* 各問ツール棚（絞込・1行ヒント・たとえ話） */
+.dl-q-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 6px 0;
+}
+.dl-q-tools .guide-cut-btn { margin: 0 !important; }
+.dl-hint-btn, .dl-analogy-btn {
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.73rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    border: 1.5px solid #475569;
+}
+.dl-hint-btn {
+    background: rgba(14, 116, 144, 0.35);
+    color: #BAE6FD;
+    border-color: #38BDF8;
+}
+.dl-hint-btn.active { background: #0369A1; color: #FEF08A; }
+.dl-analogy-btn {
+    background: rgba(168, 85, 247, 0.28);
+    color: #F5D0FE;
+    border-color: #C084FC;
+}
+.dl-analogy-btn.active { background: #7E22CE; color: #FEF08A; }
+.dl-q-panels { display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; }
+.dl-hint-box, .dl-analogy-box {
+    display: none;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+.dl-hint-box.show, .dl-analogy-box.show { display: block; }
+.dl-hint-box {
+    background: rgba(14, 116, 144, 0.2);
+    border-left: 3px solid #38BDF8;
+    color: #E0F2FE;
+}
+.dl-analogy-box {
+    background: rgba(88, 28, 135, 0.24);
+    border-left: 3px solid #C084FC;
+    color: #FAE8FF;
+}
+.dl-ana-trap { margin-top: 3px; color: #FECDD3; }
+
+/* 無限ランダムおかわりパネル */
+.dl-okawari-box {
+    margin-top: 14px;
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.42), rgba(14, 116, 144, 0.36));
+    border: 1.5px solid #C084FC;
+    border-radius: 12px;
+    padding: 12px;
+}
+.dl-oka-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.dl-oka-title { font-size: 0.86rem; font-weight: 900; color: #F5D0FE; }
+.dl-oka-stat {
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #0F172A;
+    background: #FACC15;
+    border-radius: 999px;
+    padding: 2px 9px;
+}
+.dl-oka-q {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #F8FAFC;
+    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    word-break: break-word;
+}
+.dl-oka-q code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    background: rgba(30, 41, 59, 0.9);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #7DD3FC;
+}
+.dl-oka-opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.dl-oka-opt {
+    text-align: left;
+    border: 1.5px solid #475569;
+    background: #1E293B;
+    color: #F1F5F9;
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    word-break: break-word;
+}
+.dl-oka-opt.ok { background: rgba(16, 185, 129, 0.25); border-color: #34D399; color: #ECFDF5; }
+.dl-oka-opt.ng { background: rgba(244, 63, 94, 0.24); border-color: #FB7185; color: #FFE4E6; }
+.dl-oka-exp {
+    display: none;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    margin-bottom: 8px;
+}
+.dl-oka-exp.show { display: block; }
+.dl-oka-exp.ok { background: rgba(16, 185, 129, 0.16); border-left: 3px solid #34D399; color: #ECFDF5; }
+.dl-oka-exp.ng { background: rgba(244, 63, 94, 0.16); border-left: 3px solid #FB7185; color: #FFE4E6; }
+.dl-oka-foot { display: flex; justify-content: flex-end; }
+.dl-oka-next {
+    background: linear-gradient(135deg, #7E22CE, #0369A1);
+    color: #FEF08A;
+    border: 1.5px solid #F5D0FE;
+    border-radius: 9px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* クリア画面：3つの必殺公式カード */
+.dl-weapons-box {
+    margin: 12px 0;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.dl-wep-head { font-size: 0.86rem; font-weight: 900; color: #FEF08A; margin-bottom: 8px; text-align: center; }
+.dl-wep-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+.dl-wep-card {
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 8px;
+}
+.dl-wep-tag { font-size: 0.69rem; font-weight: 900; color: #7DD3FC; margin-bottom: 3px; }
+.dl-wep-formula { font-size: 0.8rem; font-weight: 900; color: #FEF08A; font-family: "JetBrains Mono", Consolas, monospace; margin-bottom: 3px; word-break: break-word; }
+.dl-wep-tip { font-size: 0.71rem; color: #CBD5E1; line-height: 1.45; }
+
+@media (max-width: 600px) {
+    .dl-oka-opts,
+    .dl-wep-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dl-focus-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
