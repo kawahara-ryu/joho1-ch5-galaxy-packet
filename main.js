@@ -278,7 +278,34 @@ const quizDataRaw = [
     {
         title: 'Q1. DNS名前解決とFW判定（2025進研模試型）',
         text: '図のDNS表とFWルール表に従うと、生徒PCが <code>http://lms.gakkou.example.com</code> へアクセスした際の動作はどれか。',
-        svg: '<svg viewBox="0 0 420 74" width="100%" style="max-width:420px;"><rect x="6" y="6" width="194" height="62" rx="6" fill="#0F172A" stroke="#38BDF8"/><text x="103" y="24" fill="#FACC15" font-size="10" text-anchor="middle" font-weight="bold">DNS表</text><text x="103" y="42" fill="#E2E8F0" font-size="9.5" text-anchor="middle">www → 203.0.113.1</text><text x="103" y="57" fill="#E2E8F0" font-size="9.5" text-anchor="middle">lms → 203.0.113.2</text><rect x="212" y="6" width="202" height="62" rx="6" fill="#0F172A" stroke="#E879F9"/><text x="313" y="24" fill="#FACC15" font-size="10" text-anchor="middle" font-weight="bold">FWルール表</text><text x="313" y="41" fill="#E2E8F0" font-size="9.5" text-anchor="middle">.1 / HTTP(80) : 拒否 | .1 / HTTPS : 許可</text><text x="313" y="57" fill="#E2E8F0" font-size="9.5" text-anchor="middle">.2 / HTTP(80) : 許可 | 他 : 拒否</text></svg>',
+        guideHint: "① まずDNS表で lms のIP（.2）を確認 → ② URLは http（暗号化なし80番）だからFW表の「.2 / HTTP(80)」行を見よう！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表1-A：DNS表 ＆ 表1-B：FWルール表（<code>http://lms.gakkou.example.com</code>）</div>
+        <div class="mock-vis-dual">
+            <div class="mock-tbl-box">
+                <div class="mock-tbl-head">表1-A：DNS名前解決</div>
+                <table class="mock-tbl">
+                    <thead><tr><th>ホスト名</th><th>IPアドレス</th></tr></thead>
+                    <tbody>
+                        <tr><td>www</td><td>203.0.113.1</td></tr>
+                        <tr><td data-focus="1"><strong>lms</strong></td><td class="q-blank" data-reveal="203.0.113.2">［ ？ ］</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mock-tbl-box">
+                <div class="mock-tbl-head">表1-B：FW判定ルール</div>
+                <table class="mock-tbl">
+                    <thead><tr><th>宛先 / 方式</th><th>判定</th></tr></thead>
+                    <tbody>
+                        <tr><td>.1 / HTTP(80)</td><td class="ng-mark">拒否</td></tr>
+                        <tr><td>.1 / HTTPS(443)</td><td class="ok-mark">許可</td></tr>
+                        <tr><td data-focus="1">.2 / HTTP(80)</td><td class="q-blank" data-reveal="許可">［ ？ ］</td></tr>
+                        <tr><td>その他</td><td class="ng-mark">拒否</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>`,
         opts: ['IP .1 で拒否', 'IP .1 で許可', 'IP .2 で許可', 'IP .2 で拒否'],
         ans: 2, exp: 'lms.gakkou.example.com は DNS表で 203.0.113.2 です。FWルール表の「.2 / HTTP(80)」は許可となっています。',
         elimReasons: { 'IP .1 で拒否': '.1 は www のIPアドレスであり lms ではありません。', 'IP .1 で許可': 'lms のIPは .2 であり .1 ではありません。', 'IP .2 で拒否': 'FWルール表では .2 の HTTP(80) は許可です。' }
@@ -286,7 +313,19 @@ const quizDataRaw = [
     {
         title: 'Q2. ポート番号とプロトコルの対応',
         text: '図の通信のうち、暗号化されてWebページを送受信する際に用いられる標準ポート番号はどれか。',
-        svg: '<svg viewBox="0 0 400 72" width="100%" style="max-width:400px;"><rect x="14" y="18" width="84" height="36" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/><text x="56" y="40" fill="#E0F2FE" font-size="11" text-anchor="middle">生徒PC</text><line x1="98" y1="36" x2="144" y2="36" stroke="#FACC15" stroke-width="2.5"/><rect x="144" y="12" width="112" height="48" rx="8" fill="#1E3A8A" stroke="#FACC15" stroke-width="2"/><text x="200" y="32" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">HTTPS (暗号化)</text><text x="200" y="49" fill="#7DD3FC" font-size="10.5" font-family="Consolas" text-anchor="middle">Port: [ ? ]</text><line x1="256" y1="36" x2="302" y2="36" stroke="#FACC15" stroke-width="2.5"/><rect x="302" y="18" width="84" height="36" rx="7" fill="#064E3B" stroke="#34D399" stroke-width="2"/><text x="344" y="40" fill="#A7F3D0" font-size="10.5" text-anchor="middle">Webサーバ</text></svg>',
+        guideHint: "HTTPS は暗号化ありの標準Web通信！HTTP(80)とは別の3桁番号だよ。",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表2：主要プロトコルと標準ポート番号</div>
+        <table class="mock-tbl">
+            <thead><tr><th>プロトコル</th><th>役割</th><th>ポート番号</th></tr></thead>
+            <tbody>
+                <tr><td>SMTP</td><td>メール送信</td><td>25</td></tr>
+                <tr><td>DNS</td><td>ドメイン名⇔IP変換</td><td>53</td></tr>
+                <tr><td>HTTP</td><td>暗号化なしWeb</td><td>80</td></tr>
+                <tr><td><strong>HTTPS</strong></td><td>暗号化Web（TLS）</td><td class="q-blank" data-reveal="443" data-focus="1">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['ポート 25', 'ポート 53', 'ポート 80', 'ポート 443'],
         ans: 3, exp: 'HTTPSの標準ポート番号は 443 です。80は暗号化されないHTTP、53はDNS、25はメール送信(SMTP)です。',
         elimReasons: { 'ポート 25': 'メール送信（SMTP）用のポート番号です。', 'ポート 53': 'DNS名前解決用のポート番号です。', 'ポート 80': '暗号化なしのHTTP用のポート番号です。' }
@@ -294,15 +333,38 @@ const quizDataRaw = [
     {
         title: 'Q3. TCP/IP階層モデルの役割',
         text: '図のように階層化されたTCP/IPのうち、IPアドレスを使って宛先ネットワークまで届ける役割の層はどれか。',
-        svg: '<svg viewBox="0 0 400 72" width="100%" style="max-width:400px;"><rect x="30" y="6" width="340" height="15" rx="3" fill="#1E3A8A"/><text x="200" y="17" fill="#FEF08A" font-size="9.5" text-anchor="middle">アプリケーション層（HTTP / DNS）</text><rect x="30" y="23" width="340" height="15" rx="3" fill="#0E7490"/><text x="200" y="34" fill="#F8FAFC" font-size="9.5" text-anchor="middle">トランスポート層（TCP / UDP）</text><rect x="30" y="40" width="340" height="15" rx="3" fill="#4338CA"/><text x="200" y="51" fill="#F8FAFC" font-size="9.5" text-anchor="middle">インターネット層（ ？ ）</text><rect x="30" y="57" width="340" height="13" rx="3" fill="#334155"/><text x="200" y="67" fill="#CBD5E1" font-size="9" text-anchor="middle">ネットワークインタフェース層</text></svg>',
+        guideHint: "インターネット層は「IPアドレスを使ってルータで宛先ネットワークまで届ける」層だよ！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図3：TCP/IP 4階層モデルと各層のカプセル化役割</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 128" role="img" aria-label="TCP/IP4階層モデル図">
+                <rect x="0" y="0" width="560" height="128" rx="6" fill="#0B152B"/>
+                <rect x="34" y="10" width="492" height="24" rx="5" fill="#1E3A8A" stroke="#60A5FA"/><text x="280" y="26" fill="#FEF08A" font-size="11.5" font-weight="bold" text-anchor="middle">第4層：アプリケーション層（HTTP / DNS / SMTP）</text>
+                <rect x="34" y="38" width="492" height="24" rx="5" fill="#0E7490" stroke="#67E8F9"/><text x="280" y="54" fill="#F8FAFC" font-size="11.5" font-weight="bold" text-anchor="middle">第3層：トランスポート層（TCP / UDP・ポート番号）</text>
+                <rect x="34" y="66" width="492" height="24" rx="5" fill="#4338CA" stroke="#FACC15" stroke-width="2" data-focus="1"/><text x="280" y="82" fill="#FEF08A" font-size="11.5" font-weight="bold" text-anchor="middle">第2層：インターネット層（［ ？ ］・IPアドレス・ルータ）</text>
+                <rect x="34" y="94" width="492" height="24" rx="5" fill="#334155" stroke="#94A3B8"/><text x="280" y="110" fill="#CBD5E1" font-size="11" font-weight="bold" text-anchor="middle">第1層：ネットワークインタフェース層（LAN・MAC・電気/光信号）</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['IPアドレス経路制御', '文字コードの変換', '光信号の電圧変更', 'ポート番号の分割'],
         ans: 0, exp: 'インターネット層はIPアドレスをもとにルータを経由して宛先ネットワークへパケットを運びます。',
         elimReasons: { '文字コードの変換': 'アプリケーション層に近い処理です。', '光信号の電圧変更': '最下層の物理・インタフェース層の役割です。', 'ポート番号の分割': 'トランスポート層（TCP/UDP）の役割です。' }
     },
     {
         title: 'Q4. TCPとUDPの通信特性',
+        conceptCard: {"img": "./card_tcp_udp.svg", "title": "📦 1コマ図解：確実なTCP vs 高速なUDP", "caption": "確認ありで丁寧に届けるTCP（Web・ファイル）、爆速で投げるUDP（通話・配信）！"},
         text: '図のように「再送確認ありで確実に届ける」通信と「軽量・高速な」通信の組み合わせはどれか。',
-        svg: '<svg viewBox="0 0 400 76" width="100%" style="max-width:400px;"><rect x="14" y="12" width="176" height="52" rx="8" fill="#064E3B" stroke="#34D399" stroke-width="2"/><text x="102" y="32" fill="#A7F3D0" font-size="10.5" font-weight="bold" text-anchor="middle">① 確実性重視 [ ? ]</text><text x="102" y="50" fill="#E2E8F0" font-size="9.5" text-anchor="middle">再送あり／Web・ファイル</text><rect x="210" y="12" width="176" height="52" rx="8" fill="#78350F" stroke="#FACC15" stroke-width="2"/><text x="298" y="32" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">② 低遅延・高速 [ ? ]</text><text x="298" y="50" fill="#E2E8F0" font-size="9.5" text-anchor="middle">再送なし／通話・配信</text></svg>',
+        guideHint: "①が確実・丁寧、②が高速・ライブ向け！順番が逆の選択肢に要注意。",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表4：TCP と UDP の特徴比較</div>
+        <table class="mock-tbl">
+            <thead><tr><th>区分</th><th>到達確認・再送</th><th>主な用途</th><th>名称</th></tr></thead>
+            <tbody>
+                <tr><td>① 確実性重視</td><td>あり（順序も保証）</td><td>Web・ファイル転送</td><td class="q-blank" data-reveal="TCP" data-focus="1">［ ？ ］</td></tr>
+                <tr><td>② 低遅延・高速</td><td>なし（軽量）</td><td>音声通話・ライブ配信</td><td class="q-blank" data-reveal="UDP">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['①UDP ／ ②TCP', '①TCP ／ ②UDP', '①DNS ／ ②TLS', '①ARP ／ ②SSH'],
         ans: 1, exp: 'TCPは到達確認・再送制御を行い確実性が高く、UDPは手順を省いて低遅延・高速な通信に向きます。',
         elimReasons: { '①UDP ／ ②TCP': '確実性と高速性の役割が逆になっています。', '①DNS ／ ②TLS': '名前解決と暗号化の仕組みで転送制御ではありません。', '①ARP ／ ②SSH': 'アドレス解決と遠隔操作の仕組みです。' }
@@ -310,7 +372,19 @@ const quizDataRaw = [
     {
         title: 'Q5. サイバー攻撃の識別',
         text: '図のように複数の踏み台端末から同時一斉に要求を送り、Webサービスを停止させる攻撃はどれか。',
-        svg: '<svg viewBox="0 0 400 64" width="100%" style="max-width:400px;"><circle cx="46" cy="18" r="10" fill="#7F1D1D" stroke="#FB7185"/><circle cx="46" cy="46" r="10" fill="#7F1D1D" stroke="#FB7185"/><circle cx="110" cy="32" r="10" fill="#7F1D1D" stroke="#FB7185"/><line x1="56" y1="18" x2="290" y2="30" stroke="#FB7185" stroke-width="2"/><line x1="56" y1="46" x2="290" y2="34" stroke="#FB7185" stroke-width="2"/><line x1="120" y1="32" x2="290" y2="32" stroke="#FB7185" stroke-width="2"/><rect x="292" y="14" width="84" height="36" rx="6" fill="#0F172A" stroke="#22D3EE"/><text x="334" y="36" fill="#FEF08A" font-size="10" text-anchor="middle">Webサーバ</text></svg>',
+        guideHint: "複数（Distributed）の端末から一斉に負荷をかけてサービス停止に追い込む攻撃だよ！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図5：複数の踏み台端末からの分散同時アクセス攻撃</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 116" role="img" aria-label="DDoS攻撃の複数端末集中アクセス図">
+                <rect x="0" y="0" width="560" height="116" rx="6" fill="#0B152B"/>
+                ${[[56,24],[56,58],[56,92],[146,40],[146,76]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#7F1D1D" stroke="#FB7185" stroke-width="2"/><text x="${x}" y="${y+4}" fill="#FFE4E6" font-size="9" text-anchor="middle">PC</text><line x1="${x+12}" y1="${y}" x2="368" y2="58" stroke="#FB7185" stroke-width="2" stroke-dasharray="4 3"/>`).join('')}
+                <rect x="370" y="30" width="150" height="56" rx="8" fill="#0F172A" stroke="#22D3EE" stroke-width="2" data-focus="1"/>
+                <text x="445" y="54" fill="#FEF08A" font-size="13" font-weight="bold" text-anchor="middle">Webサーバ</text>
+                <text x="445" y="72" fill="#FCA5A5" font-size="10.5" font-weight="bold" text-anchor="middle">過負荷でダウン！</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['フィッシング', 'DDoS攻撃', '辞書攻撃', '盗聴攻撃'],
         ans: 1, exp: '複数のコンピュータから分散して大量の通信を送りつけ、過負荷で停止させる手法はDDoS攻撃です。',
         elimReasons: { 'フィッシング': '偽サイトに誘導してIDやパスワードを盗む手口です。', '辞書攻撃': 'よくある単語リストでパスワードを総当たりする手口です。', '盗聴攻撃': '通信経路上のデータを横から盗み見る手口です。' }
@@ -318,7 +392,17 @@ const quizDataRaw = [
     {
         title: 'Q6. FWのホワイトリスト運用',
         text: '図のようなFW設計方針のうち、「原則すべて拒否し、業務に必要な通信だけ許可する」方式はどれか。',
-        svg: '<svg viewBox="0 0 400 78" width="100%" style="max-width:400px;"><rect x="20" y="10" width="360" height="58" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2"/><rect x="34" y="20" width="332" height="16" rx="4" fill="#065F46"/><text x="200" y="32" fill="#ECFDF5" font-size="9.5" text-anchor="middle">必要な通信だけ明示して → 許可</text><rect x="34" y="42" width="332" height="16" rx="4" fill="#7F1D1D"/><text x="200" y="54" fill="#FFE4E6" font-size="9.5" text-anchor="middle">それ以外の通信すべて → 拒否（最終行）</text></svg>',
+        guideHint: "「安全な通信だけ明示して許可、残りは全部拒否」＝ホワイトリスト方式だよ！",
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表6：FWフィルタリング方針（許可リスト vs 拒否リスト）</div>
+        <table class="mock-tbl">
+            <thead><tr><th>ルール順</th><th>対象通信</th><th>動作</th></tr></thead>
+            <tbody>
+                <tr><td>1〜N行</td><td>業務に必要な通信だけ明示</td><td class="ok-mark">許可</td></tr>
+                <tr><td>最終行</td><td><strong>それ以外の通信すべて</strong></td><td class="ng-mark" data-focus="1">拒否（全遮断）</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['ブラック方式', 'ホワイト方式', 'キャッシュ方式', 'ミラー方式'],
         ans: 1, exp: '必要な通信だけを明示的に許可し、その他を全拒否する方式がホワイトリスト（許可リスト）方式です。',
         elimReasons: { 'ブラック方式': '危険な通信だけ拒否し他は許可する方式です。', 'キャッシュ方式': '通信データを一時保存して高速化する技術です。', 'ミラー方式': '同じデータを別媒体へ複製保存する技術です。' }
