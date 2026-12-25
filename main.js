@@ -352,7 +352,7 @@ const quizDataRaw = [
     },
     {
         title: 'Q4. TCPとUDPの通信特性',
-        conceptCard: {"img": "./card_tcp_udp.svg", "title": "📦 1コマ図解：確実なTCP vs 高速なUDP", "caption": "確認ありで丁寧に届けるTCP（Web・ファイル）、爆速で投げるUDP（通話・配信）！"},
+        conceptCard: {"img": "./card_tcp_udp.jpg", "title": "📦 1コマ図解：確実なTCP vs 高速なUDP", "caption": "確認ありで丁寧に届けるTCP（Web・ファイル）、爆速で投げるUDP（通話・配信）！"},
         text: '図のように「再送確認ありで確実に届ける」通信と「軽量・高速な」通信の組み合わせはどれか。',
         guideHint: "①が確実・丁寧、②が高速・ライブ向け！順番が逆の選択肢に要注意。",
         svg: `<div class="mock-vis-wrap">
